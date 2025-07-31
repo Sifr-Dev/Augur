@@ -1,4 +1,5 @@
 # Augur prototype entry point (churn analytics).
+# prototype entry point for Augur
 import argparse
 import sys
 
