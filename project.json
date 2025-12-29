@@ -1,9 +1,13 @@
 {
-  "name": "logitrisk",
-  "description": "Churn and log analytics engine",
+  "name": "Augur",
+  "displayName": "Augur",
+  "repo": "logitrisk",
+  "description": "Dependency-free churn scoring prototype with illustrative coefficients and an HTTP handler",
+  "summary": "A standard-library logistic scorer, CLI and JSON endpoint that states plainly that its coefficients are hand-set and its accuracy is unmeasured.",
   "stack": [
     "python"
   ],
-  "status": "active",
-  "primary_language": "Python"
+  "status": "prototype",
+  "primary_language": "Python",
+  "license": "MIT"
 }
