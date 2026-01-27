@@ -16,9 +16,9 @@
 
 </div>
 
-> Augur (formerly `logitrisk`) multiplies a feature vector by hand-set
-> coefficients, applies a sigmoid, and returns a three-tier risk band. It does
-> not pretend those coefficients were learned.
+> Augur multiplies a feature vector by hand-set coefficients, applies a
+> sigmoid, and returns a three-tier risk band. It does not pretend those
+> coefficients were learned.
 
 ## What it is
 
@@ -28,8 +28,8 @@ intercept, then a numerically safe sigmoid, then a band (`HIGH` > 0.65,
 `MEDIUM` > 0.35, otherwise `LOW`). The same `predict_churn` function backs a CLI
 demo and a `BaseHTTPRequestHandler` JSON endpoint.
 
-The module and repository retain the name `logitrisk`; the GitHub repository is
-`Sifr-Dev/Augur`, and the HTTP server identifies itself as `Augur/1.0`.
+The code is imported from `src/`, the repository is `Sifr-Dev/Augur`, and the
+HTTP server identifies itself as `Augur/1.0`.
 
 **This is a prototype, not a trained model.** The weights in
 `model_weights.json` are illustrative, chosen by hand. No dataset is bundled, no
