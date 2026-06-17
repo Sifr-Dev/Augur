@@ -38,33 +38,10 @@ JSON عبر `BaseHTTPRequestHandler`.
 
 ## ما هو وما ليس
 
-- **هو**: خط أنابيب تقييم كامل وقابل للاختبار — تحقق من المدخلات، وحساب
+- **هو**: خط أنابيب تقييم كامل وقابل للاختبار، فيه تحقق من المدخلات وحساب
   لوجيتي، وسيجمويد مستقرة، وتصنيف بحدود صارمة، وواجهة HTTP صغيرة.
 - **ليس**: نموذجًا تعلّم آليًا، ولا خدمة إنتاجية، ولا مصدرًا لأي تقدير عن عميل
   حقيقي.
-
-## القدرات الحالية
-
-- **تقييم حتمي** — `predict_churn` في `src/inference.py`؛ السيجمويد دقيقة عند
-  الصفر وآمنة من الفائض في القيم الكبيرة (`tests/test_inference.py`).
-- **حدود صارمة** — `HIGH` فوق 0.65، و`MEDIUM` فوق 0.35، مُختبرة عند الحدود
-  تمامًا (`test_thresholds_are_strict_and_exact`).
-- **تحقق من الميزات** — القيم غير المنتهية، والأنواع الخاطئة، ومدة الاشتراك
-  السالبة، وأنواع العقود غير المعروفة تُرفض بأخطاء مصنفة
-  (`InputValidationError` في `src/inference.py`).
-- **عرض CLI** — `python3 src/inference.py` يطبع نتيجة ثابتة ويخرج بالرمز 0؛
-  وCI يثبّت الخرج الحرفي (`Churn Probability: 0.7373` و`Risk Level: HIGH`).
-- **نقطة نهاية JSON** — `POST /` مع `Content-Type: application/json`؛ و415
-  لنوع وسائط آخر، و405 لبقية الأفعال، و400 للأجسام المجزأة أو JSON غير
-  الصالح، وسقف جسم 16 KiB (`api/churn.py` و`tests/test_http.py`).
-- **فحص الأثر** — `python3 scripts/train_model.py --check` يتحقق من تطابق
-  الأوزان المرفقة مع التصدير التوضيحي ويقول صراحةً إن التدريب لم يحدث.
-- **بلا حزم وقت تشغيل خارجية** — `requirements.txt` يوثّق أن التشغيل بمكتبة
-  Python القياسية فقط (`json` و`math` و`os` و`http.server`).
-- **23 اختبارًا** بـ `unittest` من المكتبة القياسية
-  (`python3 -m unittest discover -s tests`).
-- **مصفوفة CI** — Python 3.10 و3.12 و3.14 للترجمة والفحص والاختبارات، مع مهمة
-  منفصلة لعقد CLI.
 
 ## المتطلبات
 
@@ -125,6 +102,29 @@ curl -X POST localhost:8899/ \
 
 ترويسة `Content-Type` إلزامية: `curl -d` وحده يرسل
 `application/x-www-form-urlencoded` فيستقبل 415.
+
+## القدرات الحالية
+
+- **تقييم حتمي**: `predict_churn` في `src/inference.py`؛ السيجمويد دقيقة عند
+  الصفر وآمنة من الفائض في القيم الكبيرة (`tests/test_inference.py`).
+- **حدود صارمة**: `HIGH` فوق 0.65، و`MEDIUM` فوق 0.35، مُختبرة عند الحدود
+  تمامًا (`test_thresholds_are_strict_and_exact`).
+- **تحقق من الميزات**: القيم غير المنتهية، والأنواع الخاطئة، ومدة الاشتراك
+  السالبة، وأنواع العقود غير المعروفة تُرفض بأخطاء مصنفة
+  (`InputValidationError` في `src/inference.py`).
+- **عرض CLI**: `python3 src/inference.py` يطبع نتيجة ثابتة ويخرج بالرمز 0؛
+  وCI يثبّت الخرج الحرفي (`Churn Probability: 0.7373` و`Risk Level: HIGH`).
+- **نقطة نهاية JSON**: `POST /` مع `Content-Type: application/json`؛ و415
+  لنوع وسائط آخر، و405 لبقية الأفعال، و400 للأجسام المجزأة أو JSON غير
+  الصالح، وسقف جسم 16 KiB (`api/churn.py` و`tests/test_http.py`).
+- **فحص الأثر**: `python3 scripts/train_model.py --check` يتحقق من تطابق
+  الأوزان المرفقة مع التصدير التوضيحي ويقول صراحةً إن التدريب لم يحدث.
+- **بلا حزم وقت تشغيل خارجية**: `requirements.txt` يوثّق أن التشغيل بمكتبة
+  Python القياسية فقط (`json` و`math` و`os` و`http.server`).
+- **23 اختبارًا** بـ `unittest` من المكتبة القياسية
+  (`python3 -m unittest discover -s tests`).
+- **مصفوفة CI**: Python 3.10 و3.12 و3.14 للترجمة والفحص والاختبارات، مع مهمة
+  منفصلة لعقد CLI.
 
 ## الاستخدام
 
@@ -196,13 +196,13 @@ print(probability, risk)
 
 | الحالة | الرمز | متى |
 |---|---|---|
-| `200` | — | تقييم ناجح. |
+| `200` | لا ينطبق | تقييم ناجح. |
 | `400` | `invalid_json` | جسم ليس UTF-8 أو ليس JSON صالحًا. |
 | `400` | `invalid_input` | نوع خاطئ، قيمة غير منتهية، عقد غير مدعوم، أو جسم ليس كائنًا. |
 | `400` | `empty_body` | `Content-Length: 0`. |
 | `400` | `invalid_content_length` | ترويسة طول غير صحيحة أو سالبة. |
 | `400` | `invalid_encoding` | ترميز نقل مجزأ (`Transfer-Encoding`) غير مدعوم. |
-| `405` | — | فعل غير `POST`/`OPTIONS`؛ والترويسة `Allow: POST, OPTIONS`. |
+| `405` | لا ينطبق | فعل غير `POST`/`OPTIONS`؛ والترويسة `Allow: POST, OPTIONS`. |
 | `413` | `request_too_large` | الجسم أكبر من 16 KiB. |
 | `415` | `unsupported_media_type` | نوع الوسائط ليس `application/json`. |
 | `500` | `model_unavailable` | تعذّر تحميل `model_weights.json` أو فشل التحقق منه. |
@@ -271,7 +271,7 @@ python3 scripts/train_model.py --check
 
 ### نتائج التحقق
 
-شغّلت على جهازي (Linux x86-64، 7.3.6-zen1، Python 3.14.10):
+شغّلت على عتاد القياس (Linux x86-64، 7.3.6-zen1، Python 3.14.10):
 
 </div>
 
