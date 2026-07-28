@@ -11,11 +11,16 @@ sys.path.insert(0, os.path.join(HERE, '..', 'src'))
 from inference import (  # noqa: E402
     InputValidationError,
     ModelConfigError,
+    format_table,
     load_model,
+    load_samples,
     predict_churn,
+    score_records,
+    summarize,
 )
 
 ROOT = os.path.join(HERE, '..')
+SAMPLE = os.path.join(ROOT, 'samples', 'customers.json')
 
 
 class TestModelArtifact(unittest.TestCase):
@@ -166,7 +171,7 @@ class TestModelArtifact(unittest.TestCase):
                 'monthly_charges': 60,
                 'total_charges': 720,
             }
-            for bad_value in (None, '12', True, math.nan, math.inf, -math.inf, 10**400):
+            for bad_value in (None, '12', True, math.nan, math.inf, -math.inf, 10**400, -1):
                 values[field] = bad_value
                 with self.subTest(field=field, value=bad_value):
                     with self.assertRaises(InputValidationError):
@@ -176,6 +181,143 @@ class TestModelArtifact(unittest.TestCase):
             with self.subTest(contract=contract):
                 with self.assertRaises(InputValidationError):
                     predict_churn(12, 60, 720, contract, self.weights, self.intercept)
+
+
+class TestSampleScoring(unittest.TestCase):
+    def setUp(self):
+        self.weights, self.intercept = load_model(os.path.join(ROOT, 'model_weights.json'))
+        self.records = load_samples(SAMPLE)
+
+    def test_sample_file_has_six_records_with_the_documented_shape(self):
+        self.assertEqual(len(self.records), 6)
+        self.assertEqual(
+            [record['id'] for record in self.records],
+            ['c-1001', 'c-1002', 'c-1003', 'c-1004', 'c-1005', 'c-1006'],
+        )
+        for record in self.records:
+            self.assertEqual(
+                set(record),
+                {'id', 'tenure', 'monthlyCharges', 'totalCharges', 'contractType'},
+            )
+
+    def test_sample_scores_match_the_committed_golden_values(self):
+        expected = {
+            'c-1001': (0.9002809365928140, 'HIGH'),
+            'c-1002': (0.8105825688638895, 'HIGH'),
+            'c-1003': (0.36842023839800847, 'MEDIUM'),
+            'c-1004': (0.05146337561539363, 'LOW'),
+            'c-1005': (0.9254286051161491, 'HIGH'),
+            'c-1006': (0.4133824210826700, 'MEDIUM'),
+        }
+        scored = score_records(self.records, self.weights, self.intercept)
+        self.assertEqual([row['id'] for row in scored], list(expected))
+        for row in scored:
+            with self.subTest(customer=row['id']):
+                probability, risk = expected[row['id']]
+                self.assertAlmostEqual(row['probability'], probability, delta=1e-15)
+                self.assertEqual(row['riskLevel'], risk)
+
+    def test_sample_scoring_is_deterministic(self):
+        first = score_records(self.records, self.weights, self.intercept)
+        second = score_records(self.records, self.weights, self.intercept)
+        self.assertEqual(first, second)
+
+    def test_sample_covers_all_three_risk_bands(self):
+        scored = score_records(self.records, self.weights, self.intercept)
+        self.assertEqual(
+            summarize(scored), '6 customers scored: 3 HIGH, 2 MEDIUM, 1 LOW'
+        )
+
+    def test_sample_table_is_the_documented_text(self):
+        scored = score_records(self.records, self.weights, self.intercept)
+        self.assertEqual(
+            format_table(scored),
+            'ID       TENURE   MONTHLY      TOTAL  CONTRACT          SCORE  RISK\n'
+            'c-1001        2     95.50     191.00  Month-to-month   0.9003  HIGH\n'
+            'c-1002        8     72.25     578.00  Month-to-month   0.8106  HIGH\n'
+            'c-1003       18     70.00    1260.00  One year         0.3684  MEDIUM\n'
+            'c-1004       34     55.50    1887.00  Two year         0.0515  LOW\n'
+            'c-1005        1    110.00     110.00  Month-to-month   0.9254  HIGH\n'
+            'c-1006       16     75.00    1200.00  One year         0.4134  MEDIUM',
+        )
+
+
+class TestSampleValidation(unittest.TestCase):
+    def setUp(self):
+        self.weights, self.intercept = load_model(os.path.join(ROOT, 'model_weights.json'))
+
+    def write_sample(self, value):
+        handle = tempfile.NamedTemporaryFile(
+            mode='w', suffix='.json', encoding='utf-8', delete=False
+        )
+        with handle:
+            handle.write(value if isinstance(value, str) else json.dumps(value))
+        self.addCleanup(os.unlink, handle.name)
+        return handle.name
+
+    def valid_record(self, **overrides):
+        record = {
+            'id': 'c-test',
+            'tenure': 12,
+            'monthlyCharges': 60,
+            'totalCharges': 720,
+            'contractType': 'Month-to-month',
+        }
+        record.update(overrides)
+        return record
+
+    def test_missing_and_malformed_sample_files_are_rejected(self):
+        cases = [
+            (os.path.join(ROOT, 'does-not-exist.json'), 'cannot read'),
+            (self.write_sample('{broken'), 'not valid UTF-8 JSON'),
+            (self.write_sample([]), 'non-empty "customers" array'),
+            (self.write_sample({}), 'non-empty "customers" array'),
+            (self.write_sample({'customers': []}), 'non-empty "customers" array'),
+            (self.write_sample({'customers': {}}), 'non-empty "customers" array'),
+            (self.write_sample('{"customers": [{"tenure": NaN}]}'), 'not a valid sample value'),
+        ]
+        for path, message in cases:
+            with self.subTest(path=path):
+                with self.assertRaises(InputValidationError) as context:
+                    load_samples(path)
+                self.assertIn(message, str(context.exception))
+
+    def test_missing_required_fields_name_the_record(self):
+        record = self.valid_record()
+        del record['tenure']
+        with self.assertRaises(InputValidationError) as context:
+            score_records([self.valid_record(), record], self.weights, self.intercept)
+        self.assertEqual(
+            str(context.exception),
+            'record 2 is missing required fields: tenure',
+        )
+
+    def test_bad_feature_values_name_the_record_and_field(self):
+        cases = [
+            (self.valid_record(tenure='12'), 'record 1 tenure must be a finite number'),
+            (self.valid_record(tenure=True), 'record 1 tenure must be a finite number'),
+            (self.valid_record(tenure=-1), 'record 1 tenure must not be negative'),
+            (self.valid_record(tenure=math.inf), 'record 1 tenure must be a finite number'),
+            (self.valid_record(monthlyCharges=-0.01),
+             'record 1 monthlyCharges must not be negative'),
+            (self.valid_record(totalCharges=math.nan),
+             'record 1 totalCharges must be a finite number'),
+            (self.valid_record(contractType='month-to-month'),
+             'record 1 contractType must be one of: Month-to-month, One year, Two year'),
+            ([], 'record 1 must be a JSON object'),
+            (self.valid_record(id=''), 'record 1 id must be a non-empty string'),
+            (self.valid_record(id=7), 'record 1 id must be a non-empty string'),
+        ]
+        for record, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaises(InputValidationError) as context:
+                    score_records([record], self.weights, self.intercept)
+                self.assertEqual(str(context.exception), message)
+
+    def test_non_array_customers_are_rejected(self):
+        with self.assertRaises(InputValidationError) as context:
+            score_records({'customers': []}, self.weights, self.intercept)
+        self.assertEqual(str(context.exception), 'customers must be a JSON array')
 
 
 if __name__ == '__main__':
