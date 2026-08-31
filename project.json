@@ -2,8 +2,8 @@
   "name": "Augur",
   "displayName": "Augur",
   "repo": "Augur",
-  "description": "Dependency-free churn scoring prototype with illustrative coefficients and an HTTP handler",
-  "summary": "A standard-library logistic scorer, CLI and JSON endpoint that states plainly that its coefficients are hand-set and its accuracy is unmeasured.",
+  "description": "Dependency-free churn scoring prototype with illustrative coefficients, a sample JSON file and an HTTP handler",
+  "summary": "A standard-library logistic scorer, sample file CLI and JSON endpoint that state plainly that its coefficients are hand-set and its accuracy is unmeasured.",
   "stack": [
     "python"
   ],
