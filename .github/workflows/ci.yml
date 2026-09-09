@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      # The two entry points the README documents as runnable.
+      # The entry points the README documents as runnable.
       - name: CLI demo predicts the documented score
         run: |
           expected="$(printf 'Churn Probability: 0.7373\nRisk Level: HIGH')"
@@ -61,6 +61,26 @@ jobs:
           printf '%s\n' "$actual"
           if [ "$actual" != "$expected" ]; then
             echo "unexpected CLI output" >&2
+            exit 1
+          fi
+
+      - name: Sample file scores the documented table
+        run: |
+          expected=$(cat <<'EOF'
+          ID       TENURE   MONTHLY      TOTAL  CONTRACT          SCORE  RISK
+          c-1001        2     95.50     191.00  Month-to-month   0.9003  HIGH
+          c-1002        8     72.25     578.00  Month-to-month   0.8106  HIGH
+          c-1003       18     70.00    1260.00  One year         0.3684  MEDIUM
+          c-1004       34     55.50    1887.00  Two year         0.0515  LOW
+          c-1005        1    110.00     110.00  Month-to-month   0.9254  HIGH
+          c-1006       16     75.00    1200.00  One year         0.4134  MEDIUM
+          6 customers scored: 3 HIGH, 2 MEDIUM, 1 LOW
+          EOF
+          )
+          actual="$(python src/inference.py --input samples/customers.json)"
+          printf '%s\n' "$actual"
+          if [ "$actual" != "$expected" ]; then
+            echo "unexpected sample table" >&2
             exit 1
           fi
 
