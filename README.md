@@ -25,7 +25,9 @@ returns a risk band. It is not a trained model.**
 Augur turns four customer values into one score and one of three risk bands. It
 is a reference implementation of the full path: validation, a logistic
 expression, stable arithmetic, a typed result, a file reader, a command line
-front end and a JSON endpoint. The runtime is the Python standard library.
+front end and a JSON endpoint. The runtime is the Python standard library. It is
+for engineers who want a small, inspectable example of the whole scoring path,
+and for readers who want every claim in a model README to match the code.
 
 The score is the output of a sigmoid:
 
