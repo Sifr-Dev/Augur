@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/architecture.md)
+
 Augur is one logistic expression surrounded by validation, a file reader, a
 command line front end and a small HTTP adapter. It has no training component,
 no database and no state between requests.
