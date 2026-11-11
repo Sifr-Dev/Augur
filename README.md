@@ -198,6 +198,7 @@ sequential requests: p50 0.537 ms, p99 0.802 ms, max 11.985 ms on an AMD Ryzen 7
   error handling in detail.
 - [docs/limits.md](docs/limits.md): hand-set weights, absent validation,
   absent calibration and absent fairness analysis.
+- [docs/ar/](docs/ar/): the same two documents in Arabic.
 
 ## Limits
 

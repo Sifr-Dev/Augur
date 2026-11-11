@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 Augur is a reference implementation of the scoring path, not a churn product.
 The limits below are properties of the design, not open work.
 
