@@ -29,7 +29,7 @@ def _reject_non_finite(token):
 
 
 class handler(BaseHTTPRequestHandler):
-    server_version = 'LogitRisk/1.0'
+    server_version = 'Augur/1.0'
 
     def _send_json(self, status, payload):
         body = json.dumps(payload, allow_nan=False).encode('utf-8')
