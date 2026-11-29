@@ -74,27 +74,41 @@ JSON عبر `BaseHTTPRequestHandler`.
 
 ## التثبيت
 
+</div>
+
 ```sh
 git clone https://github.com/Sifr-Dev/Augur.git
 cd Augur
 python3 -m unittest discover -s tests -v
 ```
 
+<div dir="rtl">
+
 لا خطوة `pip install` للتشغيل؛ الاستيراد من `src/` مباشرة. إن أردت تثبيت أداة
 الفحص:
+
+</div>
 
 ```sh
 python3 -m pip install ruff==0.17.6
 ```
 
+<div dir="rtl">
+
 ## البدء السريع
+
+</div>
 
 ```sh
 python3 src/inference.py
 python3 -m unittest discover -s tests -v
 ```
 
+<div dir="rtl">
+
 تشغيل المعالج وتقييم طلب:
+
+</div>
 
 ```sh
 python3 -c "import sys; sys.path.insert(0,'api'); import churn; from http.server import ThreadingHTTPServer; ThreadingHTTPServer(('127.0.0.1',8899), churn.handler).serve_forever()"
@@ -107,6 +121,8 @@ curl -X POST localhost:8899/ \
 # {"churnProbability": 0.7373034537835591, "riskLevel": "HIGH"}
 ```
 
+<div dir="rtl">
+
 ترويسة `Content-Type` إلزامية: `curl -d` وحده يرسل
 `application/x-www-form-urlencoded` فيستقبل 415.
 
@@ -114,16 +130,22 @@ curl -X POST localhost:8899/ \
 
 ### سطر الأوامر
 
+</div>
+
 ```text
 $ python3 src/inference.py
 Churn Probability: 0.7373
 Risk Level: HIGH
 ```
 
+<div dir="rtl">
+
 القيم مثبتة في `demo_prediction()`: مدة 12، وفاتورة شهرية 60، وإجمالي 720،
 وعقد شهري.
 
 ### الاستيراد في برنامج آخر
+
+</div>
 
 ```python
 import sys
@@ -142,6 +164,8 @@ probability, risk = predict_churn(
 print(probability, risk)
 ```
 
+<div dir="rtl">
+
 ### نقطة نهاية HTTP
 
 `POST /` مع جسم JSON. الحقول الثلاثة الرقمية ونوع العقد اختيارية في الجسم:
@@ -150,15 +174,23 @@ print(probability, risk)
 
 استجابة النجاح:
 
+</div>
+
 ```json
 {"churnProbability": 0.7373034537835591, "riskLevel": "HIGH"}
 ```
 
+<div dir="rtl">
+
 استجابة الخطأ:
+
+</div>
 
 ```json
 {"error": {"code": "unsupported_media_type", "message": "Content-Type must be application/json"}}
 ```
+
+<div dir="rtl">
 
 #### رموز الحالة
 
@@ -190,6 +222,8 @@ print(probability, risk)
 
 ### مخطط أثر النموذج
 
+</div>
+
 ```json
 {
   "intercept": -0.85,
@@ -203,6 +237,8 @@ print(probability, risk)
   }
 }
 ```
+
+<div dir="rtl">
 
 `load_model` يرفض أي ملف ناقص أو يحتوي قيمًا غير منتهية (`ModelConfigError`).
 و`predict_churn` يعيد التحقق من الأوزان والحد الثابت حتى عند تمريرها مباشرةً.
@@ -221,6 +257,8 @@ print(probability, risk)
 
 ## البناء والاختبار
 
+</div>
+
 ```sh
 python3 -m compileall -q src api scripts tests
 python3 -m ruff check --select E9,F --output-format=concise .
@@ -229,9 +267,13 @@ python3 src/inference.py
 python3 scripts/train_model.py --check
 ```
 
+<div dir="rtl">
+
 ### نتائج التحقق
 
 نُفِّذت في 2026-11-29 على Linux x86-64 (7.3.6-zen1) بـ Python 3.14.10:
+
+</div>
 
 ```text
 $ python3 -m unittest discover -s tests -v
@@ -246,6 +288,8 @@ $ python3 scripts/train_model.py --check
 [OK] model_weights.json matches the illustrative export; no training performed
 ```
 
+<div dir="rtl">
+
 CI يشغّل المجموعة نفسها على Python 3.10 و3.12 و3.14، مع مهمة منفصلة تثبّت خرج
 CLI وفحص الأثر.
 
@@ -259,9 +303,13 @@ CLI وفحص الأثر.
 - **الطريقة:** مؤقت Python `urllib` حول الطلب والاستجابة، بلا تجاهل تسخين،
   ويشمل تحليل HTTP وترميز JSON.
 
+</div>
+
 ```text
 n=300  p50 0.553 ms  p99 0.824 ms  max 17.688 ms
 ```
+
+<div dir="rtl">
 
 المقياس نفسه بضع عمليات ضرب؛ ما قيس هو خادم HTTP القياسي، لا نموذج. ولا يوجد
 قياس دقة لأن النموذج غير مدرَّب.
@@ -330,5 +378,6 @@ chunked`؛ المعالج لا يفك الترميز المجزأ.
 ## الترخيص
 
 MIT. راجع [LICENSE](LICENSE).
+
 
 </div>
