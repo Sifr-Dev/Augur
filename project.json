@@ -1,7 +1,7 @@
 {
   "name": "Augur",
   "displayName": "Augur",
-  "repo": "logitrisk",
+  "repo": "Augur",
   "description": "Dependency-free churn scoring prototype with illustrative coefficients and an HTTP handler",
   "summary": "A standard-library logistic scorer, CLI and JSON endpoint that states plainly that its coefficients are hand-set and its accuracy is unmeasured.",
   "stack": [
