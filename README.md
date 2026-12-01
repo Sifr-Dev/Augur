@@ -26,9 +26,6 @@ accuracy, AUC or calibration figure. Do not use its output to judge a real
 customer. The endpoint has no authentication, rate limit or TLS, so run it on
 localhost only.
 
-[![CI](https://github.com/Sifr-Dev/Augur/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Augur/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-
 Requires Python 3.10 or newer. No packages to install.
 
 ## Quick start
