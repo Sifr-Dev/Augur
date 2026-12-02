@@ -194,7 +194,7 @@ over sockets and the CLI output. CI runs the same suite on Python 3.10, 3.12 and
 3.14, and a separate job pins the sample table and the artifact check.
 
 The only performance number I measured is a local HTTP round trip of 300
-sequential requests: p50 0.553 ms, p99 0.824 ms, max 17.688 ms on an AMD Ryzen 7
+sequential requests: p50 0.537 ms, p99 0.802 ms, max 11.985 ms on an AMD Ryzen 7
 7435HS. It measures the standard library HTTP server, not model quality.
 
 ## Documentation
