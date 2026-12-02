@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><img src="assets/brand/product.svg" alt="Augur" width="64" height="64"></p>
+
 # Augur
 
 **عرض توضيحي لتقييم احتمال إلغاء الاشتراك في Python القياسية: ستة معاملات مضبوطة يدويًا، ودرجة واحدة، وفئة مخاطرة. ليس نموذجًا مدرَّبًا.**
@@ -245,6 +247,8 @@ AMD Ryzen 7 7435HS. القياس يخص خادم HTTP القياسي، ولا ي
 - أربعة مدخلات فقط، فالدرجة لا تصف سلوك الحساب.
 - عتبات ثابتة عند 0.35 و0.65، وليست اختيارًا حساسًا للتكلفة.
 - محوّل HTTP نموذج محلي بلا مصادقة ولا حدّ معدل ولا TLS.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/augur/">Augur</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 
