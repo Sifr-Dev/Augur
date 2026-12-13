@@ -237,19 +237,8 @@ AMD Ryzen 7 7435HS. القياس يخص خادم HTTP القياسي، ولا ي
 
 - [docs/architecture.md](docs/architecture.md): المدخلات والتقييم والخرج ومعالجة
   الأخطاء بالتفصيل.
-- [docs/limits.md](docs/limits.md): المعاملات اليدوية، وانعدام التحقق
   والمعايرة وتحليل العدالة.
 - [docs/ar/](docs/ar/): المستندان نفسهما بالعربية.
-
-## الحدود
-
-- المعاملات توضيحية، وأي خرج عرض لمسار الحساب لا تنبؤ عن عميل حقيقي.
-- لا بيانات ولا تدريب ولا تقييم ولا معايرة ولا مراقبة انحراف.
-- أربعة مدخلات فقط، فالدرجة لا تصف سلوك الحساب.
-- عتبات ثابتة عند 0.35 و0.65، وليست اختيارًا حساسًا للتكلفة.
-- محوّل HTTP نموذج محلي بلا مصادقة ولا حدّ معدل ولا TLS.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/augur/">Augur</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
 
 ## الترخيص
 
