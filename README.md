@@ -3,7 +3,7 @@
 **A churn scoring demo in plain Python. It applies six hand-set coefficients and
 returns a risk band. It is not a trained model.**
 
-<p align="center"><img src="assets/brand/product.svg" alt="Augur" width="64" height="64"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/augur/main/.github/banner.svg" alt="Augur" width="72" height="72"></p>
 
 <p>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=05070a">
