@@ -201,4 +201,4 @@ sequential requests: p50 0.537 ms, p99 0.802 ms, max 11.985 ms on an AMD Ryzen 7
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Salahi. See [LICENSE](LICENSE).
