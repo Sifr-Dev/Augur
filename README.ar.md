@@ -242,6 +242,6 @@ AMD Ryzen 7 7435HS. القياس يخص خادم HTTP القياسي، ولا ي
 
 ## الترخيص
 
-MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
+MIT. حقوق النشر (c) 2026 Mohamed Abdullah Salahi. راجع [LICENSE](LICENSE).
 
 </div>
